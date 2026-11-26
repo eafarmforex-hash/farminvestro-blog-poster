@@ -1,4 +1,4 @@
-const MODEL = "gemini-3.8-flash";
+const MODEL = "gemini-2.5-flash";
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 const SITE = "https://www.eafarmforex.com";
 
@@ -38,14 +38,22 @@ export async function generatePost(
   topic: string,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ title: string; html: string }> {
-  const res = await fetchFn(`${ENDPOINT}?key=${process.env.GEMINI_API_KEY ?? ""}`, {
+  const init = {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
       contents: [{ parts: [{ text: buildPrompt(lang, topic) }] }],
       generationConfig: { responseMimeType: "application/json" },
     }),
-  });
+  };
+  // Retry transient capacity errors (503/429) with backoff; the flash models
+  // get demand spikes. Kept short to stay within the function timeout.
+  let res!: Awaited<ReturnType<typeof fetchFn>>;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    res = await fetchFn(`${ENDPOINT}?key=${process.env.GEMINI_API_KEY ?? ""}`, init);
+    if (res.ok || (res.status !== 503 && res.status !== 429)) break;
+    if (attempt < 2) await new Promise((r) => setTimeout(r, 700 * 2 ** attempt));
+  }
   if (!res.ok) {
     throw new Error(`gemini http ${res.status}: ${await res.text()}`);
   }
