@@ -1,7 +1,7 @@
 const MODEL = "gemini-2.5-flash";
 const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
-// apex is canonical; www 301-redirects to it, so link apex for 0 redirect hops.
-const SITE = "https://eafarmforex.com";
+// www is canonical (apex 308-redirects to www), so link www for 0 redirect hops.
+const SITE = "https://www.eafarmforex.com";
 
 const LANG_NAME: Record<string, string> = {
   en: "English",
