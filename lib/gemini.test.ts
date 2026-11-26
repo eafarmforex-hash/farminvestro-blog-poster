@@ -12,14 +12,14 @@ function resp(text: string) {
 }
 
 test("parses title+html with valid backlink", async () => {
-  const html = `<p>x</p><p><a href="https://www.eafarmforex.com/en">Farm Investro</a></p>`;
+  const html = `<p>x</p><p><a href="https://eafarmforex.com/en">Farm Investro</a></p>`;
   const r = await generatePost("en", "t", resp(JSON.stringify({ title: "T", html })) as unknown as typeof fetch);
   expect(r.title).toBe("T");
   expect(r.html).toContain("eafarmforex.com/en");
 });
 
 test("strips ```json fences", async () => {
-  const html = `<a href="https://www.eafarmforex.com/vi">f</a>`;
+  const html = `<a href="https://eafarmforex.com/vi">f</a>`;
   const text = "```json\n" + JSON.stringify({ title: "T", html }) + "\n```";
   const r = await generatePost("vi", "t", resp(text) as unknown as typeof fetch);
   expect(r.title).toBe("T");
@@ -39,7 +39,7 @@ test("rejects wrong/injected domain", async () => {
 });
 
 test("rejects extra link alongside valid backlink", async () => {
-  const html = `<a href="https://www.eafarmforex.com/en">ok</a> <a href="https://spam.example/x">click</a>`;
+  const html = `<a href="https://eafarmforex.com/en">ok</a> <a href="https://spam.example/x">click</a>`;
   await expect(
     generatePost("en", "t", resp(JSON.stringify({ title: "T", html })) as unknown as typeof fetch),
   ).rejects.toThrow();
