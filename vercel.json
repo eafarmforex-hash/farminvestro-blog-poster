@@ -4,9 +4,7 @@
     "api/post.ts": { "maxDuration": 60 }
   },
   "crons": [
-    {
-      "path": "/api/post",
-      "schedule": "0 3 * * *"
-    }
+    { "path": "/api/post", "schedule": "0 23 * * *" },
+    { "path": "/api/post", "schedule": "0 13 * * *" }
   ]
 }
