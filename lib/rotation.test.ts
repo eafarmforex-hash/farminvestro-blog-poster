@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { pickSlot, NONTHAI, TOPICS } from "./rotation.js";
+import { pickSlot, LANGS, TOPICS } from "./rotation.js";
 
 test("non-post day returns null", () => {
   expect(pickSlot(new Date("2026-11-24T10:00:00Z"))).toBeNull(); // Tue
@@ -15,9 +15,9 @@ test("Mon/Wed/Fri give slots 0/1/2 in same week", () => {
     mon.postIndex + 1,
     mon.postIndex + 2,
   ]);
-  expect(NONTHAI).toHaveLength(8);
-  expect(NONTHAI).not.toContain("th");
-  expect(mon.lang).toBe(NONTHAI[mon.postIndex % 8]);
+  expect(LANGS).toHaveLength(9);
+  expect(LANGS).toContain("th");
+  expect(mon.lang).toBe(LANGS[mon.postIndex % 9]);
   expect(mon.topic).toBe(TOPICS[mon.postIndex % TOPICS.length]);
 });
 

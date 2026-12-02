@@ -1,5 +1,5 @@
-// Non-Thai locales the main site supports (src/i18n/routing.ts minus "th").
-export const NONTHAI = ["en", "lo", "vi", "id", "tl", "tr", "ar", "zh"] as const;
+// All locales the main site supports (src/i18n/routing.ts), rotated for backlinks.
+export const LANGS = ["th", "en", "lo", "vi", "id", "tl", "tr", "ar", "zh"] as const;
 
 // Topic slugs rotated per post for content variety (SEO breadth, avoids duplicates).
 export const TOPICS = [
@@ -30,7 +30,7 @@ export function pickSlot(
   const weekIndex = Math.floor((epochDay - BASE_MON) / 7);
   const postIndex = weekIndex * 3 + slot;
   return {
-    lang: NONTHAI[postIndex % NONTHAI.length],
+    lang: LANGS[postIndex % LANGS.length],
     topic: TOPICS[postIndex % TOPICS.length],
     postIndex,
   };

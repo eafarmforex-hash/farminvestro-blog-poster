@@ -4,6 +4,7 @@ const ENDPOINT = `https://generativelanguage.googleapis.com/v1beta/models/${MODE
 const SITE = "https://www.eafarmforex.com";
 
 const LANG_NAME: Record<string, string> = {
+  th: "Thai",
   en: "English",
   lo: "Lao",
   vi: "Vietnamese",
