@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { runPost, type Deps } from "./post.js";
+import { runPost, runPostManual, type Deps } from "./post.js";
 
 const deps = (over: Partial<Deps> = {}): Deps => ({
   pickSlot: () => ({ lang: "en", topic: "t", postIndex: 0 }),
@@ -31,4 +31,19 @@ test("publishes and returns url", async () => {
   expect(r.url).toBe("U");
   expect(r.lang).toBe("en");
   expect(r.topic).toBe("t");
+});
+
+test("manual post forces given lang, ignores day gate + daily guard", async () => {
+  let pickCalled = false;
+  const r = await runPostManual(
+    "th",
+    deps({
+      pickSlot: () => { pickCalled = true; return null; },
+      hasAutoPostToday: async () => true,
+    }),
+  );
+  if (!("url" in r)) throw new Error("expected a published post");
+  expect(r.lang).toBe("th");
+  expect(r.url).toBe("U");
+  expect(pickCalled).toBe(false);
 });
