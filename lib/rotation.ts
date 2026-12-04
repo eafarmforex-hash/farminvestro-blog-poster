@@ -1,8 +1,11 @@
 // All locales the main site supports (src/i18n/routing.ts), rotated for backlinks.
 export const LANGS = ["th", "en", "lo", "vi", "id", "tl", "tr", "ar", "zh"] as const;
 
-// Topic slugs rotated per post for content variety (SEO breadth, avoids duplicates).
+// Topic slugs rotated per post. Mix of fund-specific and broad investing
+// education, so the blog reads as a genuine finance resource (less spammy)
+// rather than one repeated sales theme.
 export const TOPICS = [
+  // fund-specific
   "what-is-diversified-ea-fund",
   "usdt-custody-safety",
   "forex-ea-risk-management",
@@ -11,6 +14,19 @@ export const TOPICS = [
   "copy-trading-vs-fund",
   "why-diversify-strategies",
   "automated-trading-basics",
+  // general investing education
+  "risk-management-for-beginners",
+  "dollar-cost-averaging-explained",
+  "understanding-stablecoins-usdt",
+  "compounding-and-long-term-growth",
+  "position-sizing-basics",
+  "emotional-discipline-in-investing",
+  "diversification-across-asset-classes",
+  "how-to-read-fund-performance-reports",
+  "liquidity-and-withdrawal-planning",
+  "common-investing-mistakes-to-avoid",
+  "passive-vs-active-investing",
+  "setting-realistic-return-expectations",
 ] as const;
 
 // Mon/Wed/Fri -> post slot 0/1/2 (UTC weekday).

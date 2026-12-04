@@ -19,12 +19,11 @@ function buildPrompt(lang: string, topic: string, withLink: boolean): string {
   const name = LANG_NAME[lang] ?? lang;
   const link = `${SITE}/${lang}`;
   const linkLine = withLink
-    ? `Include exactly ONE contextual backlink as an HTML anchor pointing to ${link} (use <a href="${link}">...</a>) with natural anchor text that fits the sentence.`
-    : `Do NOT include any links or anchors. Return plain informational HTML with no <a> tags.`;
+    ? `Where it fits naturally, mention a diversified USDT forex fund that spreads risk across multiple Expert Advisor (EA) strategies, and include exactly ONE contextual backlink as an HTML anchor to ${link} (use <a href="${link}">...</a>) with natural anchor text. Do NOT turn the whole post into an advert.`
+    : `Keep it purely educational with NO links or anchors (no <a> tags) and no product promotion.`;
   return [
-    `Write a unique, genuinely useful SEO blog post of 600-900 words in ${name}.`,
-    `Topic: "${topic.replace(/-/g, " ")}" in the context of a diversified USDT forex fund that spreads risk across multiple Expert Advisor (EA) strategies.`,
-    `Give concrete, practical detail with at least two <h2> sections and one <ul>; avoid filler and repetition.`,
+    `Write a unique, genuinely useful investment-education blog post of 600-900 words in ${name}.`,
+    `Topic: "${topic.replace(/-/g, " ")}". Teach the reader something practical and accurate about investing, with concrete examples, at least two <h2> sections and one <ul>; avoid filler, hype and repetition.`,
     linkLine,
     `Add a short risk disclaimer. Do NOT guarantee returns or profits.`,
     `Return ONLY JSON: {"title": "...", "html": "..."} where html is body HTML (<p>, <h2>, <ul>). No markdown fences.`,
