@@ -15,13 +15,17 @@ const LANG_NAME: Record<string, string> = {
   zh: "Simplified Chinese",
 };
 
-function buildPrompt(lang: string, topic: string): string {
+function buildPrompt(lang: string, topic: string, withLink: boolean): string {
   const name = LANG_NAME[lang] ?? lang;
   const link = `${SITE}/${lang}`;
+  const linkLine = withLink
+    ? `Include exactly ONE contextual backlink as an HTML anchor pointing to ${link} (use <a href="${link}">...</a>) with natural anchor text that fits the sentence.`
+    : `Do NOT include any links or anchors. Return plain informational HTML with no <a> tags.`;
   return [
-    `Write a unique, natural SEO blog post of 350-500 words in ${name}.`,
+    `Write a unique, genuinely useful SEO blog post of 600-900 words in ${name}.`,
     `Topic: "${topic.replace(/-/g, " ")}" in the context of a diversified USDT forex fund that spreads risk across multiple Expert Advisor (EA) strategies.`,
-    `Include exactly ONE contextual backlink as an HTML anchor pointing to ${link} (use <a href="${link}">...</a>) with natural anchor text.`,
+    `Give concrete, practical detail with at least two <h2> sections and one <ul>; avoid filler and repetition.`,
+    linkLine,
     `Add a short risk disclaimer. Do NOT guarantee returns or profits.`,
     `Return ONLY JSON: {"title": "...", "html": "..."} where html is body HTML (<p>, <h2>, <ul>). No markdown fences.`,
   ].join(" ");
@@ -38,13 +42,14 @@ function stripFences(s: string): string {
 export async function generatePost(
   lang: string,
   topic: string,
+  withLink = true,
   fetchFn: typeof fetch = fetch,
 ): Promise<{ title: string; html: string }> {
   const init = {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      contents: [{ parts: [{ text: buildPrompt(lang, topic) }] }],
+      contents: [{ parts: [{ text: buildPrompt(lang, topic, withLink) }] }],
       generationConfig: { responseMimeType: "application/json" },
     }),
   };
@@ -74,11 +79,16 @@ export async function generatePost(
   const { title, html } = parsed;
   if (!title || !html) throw new Error("gemini: missing title/html");
 
-  // Auto-published with no human review, so enforce EXACTLY ONE link, pointing at
-  // the correct domain + locale (guards link loss, domain injection, and extra spam links).
+  // Auto-published with no human review, so enforce the link policy exactly:
+  // a link post has ONE anchor to the correct domain+locale; a no-link post has
+  // none (guards link loss, domain injection, and extra spam links).
   const hrefs = [...html.matchAll(/href="([^"]*)"/gi)].map((m) => m[1]);
-  if (hrefs.length !== 1 || !hrefs[0].startsWith(`${SITE}/${lang}`)) {
-    throw new Error(`gemini: expected exactly one backlink to ${SITE}/${lang}`);
+  if (withLink) {
+    if (hrefs.length !== 1 || !hrefs[0].startsWith(`${SITE}/${lang}`)) {
+      throw new Error(`gemini: expected exactly one backlink to ${SITE}/${lang}`);
+    }
+  } else if (hrefs.length !== 0) {
+    throw new Error("gemini: expected no links on this post");
   }
   return { title, html };
 }

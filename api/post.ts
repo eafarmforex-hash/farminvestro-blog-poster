@@ -24,7 +24,10 @@ export async function runPost(now: Date, deps: Deps): Promise<Result> {
     return { skipped: true, reason: "already posted today" };
   }
 
-  const { title, html } = await deps.generatePost(slot.lang, slot.topic);
+  // Skip the backlink on ~1/3 of posts so the blog is not a pure link feed
+  // (reduces the "every post links one domain" footprint).
+  const withLink = slot.postIndex % 3 !== 0;
+  const { title, html } = await deps.generatePost(slot.lang, slot.topic, withLink);
   const { url } = await deps.publishPost(token, title, html, ["auto", slot.lang]);
   return { ok: true, lang: slot.lang, topic: slot.topic, url };
 }
@@ -38,7 +41,7 @@ export async function runPostManual(lang: string, deps: Deps): Promise<Result> {
   );
   const topic = TOPICS[epochDay % TOPICS.length];
   const token = await deps.getAccessToken();
-  const { title, html } = await deps.generatePost(lang, topic);
+  const { title, html } = await deps.generatePost(lang, topic, true);
   const { url } = await deps.publishPost(token, title, html, ["auto", lang, "manual"]);
   return { ok: true, lang, topic, url };
 }
